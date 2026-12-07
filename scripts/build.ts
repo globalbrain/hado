@@ -100,10 +100,6 @@ async function useRolldown(): Promise<Record<string, string>> {
         compress: args['minify-syntax'] ?? args.minify ?? true,
         mangle: args['minify-identifiers'] ?? args.minify ?? false,
       },
-      postBanner: (chunk) =>
-        chunk.isEntry && chunk.fileName.endsWith('.js')
-          ? `/* @ts-self-types="./${chunk.fileName.replace(/\.js$/, '.d.ts')}" */`
-          : null!, // null means no banner ('' adds an empty line), rolldown's binding accepts it but its types don't
     },
     platform: 'neutral',
     transform: { target: 'es2020' },
@@ -142,11 +138,7 @@ async function useEsbuild(): Promise<Record<string, string>> {
   await Promise.all(
     res.outputFiles.map(async (file) => {
       await ensureDir(dirname(file.path))
-      let text = file.text
-      if (file.path.endsWith('.js')) {
-        const dts = relative(Deno.cwd(), file.path).replace(/^dist\//, '').replace(/\.js$/, '.d.ts')
-        text = `/* @ts-self-types="./${dts}" */\n` + text.replace(/[ \t]*\/\*\*[^]*?\*\/\n?/g, '')
-      }
+      const text = file.path.endsWith('.js') ? file.text.replace(/[ \t]*\/\*\*[^]*?\*\/\n?/g, '') : file.text
       await Deno.writeTextFile(file.path, text)
     }),
   )
@@ -156,6 +148,14 @@ async function useEsbuild(): Promise<Record<string, string>> {
       value.entryPoint ? [['./' + value.entryPoint, key.replace(/^dist\//, './')]] : []
     ),
   )
+}
+
+// deno takes the types of a module from the declaration it points at, and unlike typescript it doesn't read a `.js`
+// import in a declaration as `.d.ts`, so a declaration chunk that the entries share gets an empty module of its own
+for (const dts of await Array.fromAsync(expandGlob('dist/**/*.d.ts'))) {
+  const js = dts.path.replace(/\.d\.ts$/, '.js')
+  const code = await Deno.readTextFile(js).catch(() => 'export {}\n')
+  await Deno.writeTextFile(js, `/* @ts-self-types="./${dts.name}" */\n${code}`)
 }
 
 const pkg: Record<string, unknown> = {
