@@ -1,4 +1,4 @@
-import { $ as _$, type $Type } from 'jsr:@david/dax@^0.50.0'
+import { $ as _$, type $Type } from 'jsr:@david/dax@^0.50.2'
 
 export const $ = new Proxy(_$, {
   apply(target, thisArg, args: Parameters<$Type>) {

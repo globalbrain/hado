@@ -1,8 +1,8 @@
 import { assert, assertEquals, assertInstanceOf, assertRejects } from 'jsr:@std/assert@^1.0.19'
-import { FetchInterceptor } from 'npm:@mswjs/interceptors@^0.45.5/fetch/web'
-import { type AnyHandler, delay, http, HttpResponse } from 'npm:msw@3.0.0'
-import { defineNetwork, InterceptorSource } from 'npm:msw@3.0.0/experimental'
-import { z } from 'npm:zod@4.6.5'
+import { FetchInterceptor } from 'npm:@mswjs/interceptors@^0.45.15/fetch/web'
+import { type AnyHandler, delay, http, HttpResponse } from 'npm:msw@3.0.9'
+import { defineNetwork, InterceptorSource } from 'npm:msw@3.0.9/experimental'
+import { z } from 'npm:zod@4.6.7'
 import { FetchError, fx, SchemaError } from '../src/utils.ts'
 
 class Network {

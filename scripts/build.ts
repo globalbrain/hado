@@ -7,9 +7,9 @@ import { copy, emptyDir, ensureDir, expandGlob } from 'jsr:@std/fs@^1.0.24'
 import { dirname, relative } from 'jsr:@std/path@^1.1.6'
 import type { Plugin as EsbuildPlugin } from 'npm:esbuild@0.28.2'
 import { build as esbuild } from 'npm:esbuild@0.28.2'
-import { dts as rolldownDts } from 'npm:rolldown-plugin-dts@^0.28.6'
-import { build as rolldown } from 'npm:rolldown@^1.2.11'
-import { default as esbuildDts } from 'npm:unplugin-isolated-decl@^0.17.0/esbuild'
+import { dts as rolldownDts } from 'npm:rolldown-plugin-dts@^0.30.4'
+import { build as rolldown } from 'npm:rolldown@^1.4.0'
+import { default as esbuildDts } from 'npm:unplugin-isolated-decl@^0.17.1/esbuild'
 
 const pick = [
   'name',
