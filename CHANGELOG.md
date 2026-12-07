@@ -1,3 +1,5 @@
+## [0.23.0](https://github.com/globalbrain/hado/compare/v0.22.10...v0.23.0) (2026-12-07)
+
 ## [0.22.10](https://github.com/globalbrain/hado/compare/v0.22.9...v0.22.10) (2026-09-30)
 
 ## [0.22.9](https://github.com/globalbrain/hado/compare/v0.22.8...v0.22.9) (2026-09-29)
