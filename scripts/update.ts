@@ -45,6 +45,7 @@ const importMapUrl = toFileUrl(resolve('deno.json'))
 let importMap = await Deno.readTextFile(importMapUrl)
 const denoJson = JSON.parse(importMap) as {
   imports: Record<string, string> | undefined
+  tasks: Record<string, string | { command?: string }> | undefined
   minimumDependencyAge?: unknown
 }
 const maxPublishedAt = getMaxPublishedAt(denoJson.minimumDependencyAge)
@@ -55,6 +56,13 @@ denoJson.imports = Object.fromEntries(
     Object.entries(denoJson.imports ?? {}).map(async ([key, value]) => [key, await updateSpecifier(value)]),
   ),
 )
+
+const tasks = denoJson.tasks ?? {}
+
+for (const [name, task] of Object.entries(tasks)) {
+  if (typeof task === 'string') tasks[name] = await updateDepsInCommand(task)
+  else if (task.command) task.command = await updateDepsInCommand(task.command)
+}
 
 await Deno.writeTextFile('deno.json', importMap = JSON.stringify(denoJson, null, 2))
 await $`deno fmt deno.json`
@@ -86,6 +94,20 @@ try {
 }
 
 // #region Update logic
+
+/**
+ * Tasks run dependencies by their specifiers too, like `deno run -A jsr:@scope/name@1.2.3`.
+ */
+async function updateDepsInCommand(command: string) {
+  const pattern = /\b(?:npm:|jsr:|https?:\/\/)[^\s'"`;|&()<>]+/g
+  const updated = new Map<string, string>()
+
+  await Promise.all([...new Set(command.match(pattern))].map(async (specifier) => {
+    updated.set(specifier, await updateSpecifier(specifier))
+  }))
+
+  return command.replace(pattern, (specifier) => updated.get(specifier)!)
+}
 
 async function updateDepsInFile(url: string, deps?: DependencyJson[]) {
   if (!files.includes(url) || !deps?.length) return
