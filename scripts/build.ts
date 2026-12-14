@@ -64,8 +64,7 @@ const external = [
 
 const args = parseArgs(Deno.args, {
   string: ['jsr-name'],
-  boolean: ['minify'],
-  default: { 'jsr-name': null, 'minify': null },
+  default: { 'jsr-name': null },
 })
 
 const res = await rolldown({
@@ -73,7 +72,7 @@ const res = await rolldown({
   output: {
     dir: 'dist',
     cleanDir: true,
-    minify: args.minify ?? { compress: true, mangle: false, codegen: false },
+    minify: { compress: true, mangle: false, codegen: false },
   },
   platform: 'neutral',
   transform: { target: 'es2020' },
