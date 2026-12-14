@@ -63,8 +63,8 @@ const external = [
 ]
 
 const args = parseArgs(Deno.args, {
-  string: ['jsr-name'],
-  default: { 'jsr-name': null },
+  string: ['jsr'],
+  default: { 'jsr': null },
 })
 
 const res = await rolldown({
@@ -107,16 +107,19 @@ const pkg: Record<string, unknown> = {
   peerDependenciesMeta,
 }
 
-const jsr = {
-  name: args['jsr-name'] ?? pkg.name,
-  version: pkg.version,
-  license: pkg.license,
-  exports: pkg.exports,
-  publish: { exclude: ['!.'] },
-}
-
 await Deno.writeTextFile('dist/package.json', JSON.stringify(pkg, null, 2))
-await Deno.writeTextFile('dist/jsr.json', JSON.stringify(jsr, null, 2))
+
+if (args.jsr != null) {
+  const jsr = {
+    name: args.jsr || pkg.name,
+    version: pkg.version,
+    license: pkg.license,
+    exports: pkg.exports,
+    publish: { exclude: ['!.'] },
+  }
+
+  await Deno.writeTextFile('dist/jsr.json', JSON.stringify(jsr, null, 2))
+}
 
 await Promise.all(
   [...(denoJson.publish?.include ?? []), 'license', 'license.*', 'changelog', 'changelog.*', 'readme', 'readme.*']
