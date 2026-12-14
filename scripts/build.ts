@@ -72,6 +72,7 @@ const res = await rolldown({
   output: {
     dir: 'dist',
     cleanDir: true,
+    chunkFileNames: 'chunks/[hash].js',
     comments: { annotation: true, jsdoc: false, legal: true },
     minify: { compress: true, mangle: false, codegen: false },
   },
