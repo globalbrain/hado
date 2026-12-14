@@ -122,7 +122,7 @@ if (args.jsr != null) {
 }
 
 await Promise.all(
-  [...(denoJson.publish?.include ?? []), 'license', 'license.*', 'changelog', 'changelog.*', 'readme', 'readme.*']
+  [...(denoJson.publish?.include ?? []), 'changelog', 'changelog.*', 'license', 'license.*', 'readme', 'readme.*']
     .map(async (file) => {
       await Promise.all(
         (await Array.fromAsync(expandGlob(file, { caseInsensitive: true, followSymlinks: true })))
