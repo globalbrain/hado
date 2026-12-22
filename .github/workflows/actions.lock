@@ -7,7 +7,9 @@ workflows:
         - 'actions/checkout@v7.0.1'
         - 'brc-dd/gh-bump@v0.3.0'
         - 'denoland/setup-deno@v2.0.5'
-    '.github/workflows/test.yaml': []
+    '.github/workflows/test.yaml':
+        - 'actions/checkout@v7.0.1'
+        - 'denoland/setup-deno@v2.0.5'
 dependencies:
     'actions/checkout@v7.0.1':
         ref: 'v7.0.1'
