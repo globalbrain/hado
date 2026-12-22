@@ -23,7 +23,6 @@
     "type": "deno check **/*.ts",
     "check:only": "deno task format:fail && deno task lint:fail && deno task type",
     "check": "deno task check:only && deno task test",
-    "release": "deno run -A ./scripts/release.ts",
     "update": "deno run -A ./scripts/update.ts -x typescript && deno task check"
   },
   "compilerOptions": {

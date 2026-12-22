@@ -3,27 +3,80 @@ name: Release
 on:
   push:
     branches: [main]
-    paths: [deno.json, package.json]
   workflow_dispatch:
     inputs:
-      version:
+      bump:
         description: patch, minor, major, prepatch, preminor, premajor, prerelease, or an explicit version
-        required: true
         type: string
 
-concurrency: release
+permissions: {}
 
 jobs:
+  plan:
+    if: github.repository == 'globalbrain/hado' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      ready: ${{ steps.check.outputs.ready }}
+      version: ${{ steps.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: check
+        uses: brc-dd/gh-bump@v0.3.0
+        with:
+          command: release
+          release-args: --dry-run
+
   release:
-    if: github.repository == 'globalbrain/hado'
-    uses: $/.github/workflows/release.reusable.yaml
-    with:
-      version: ${{ inputs.version }}
-      publish: deno publish
-      environment: jsr
-      environment_url: https://jsr.io/@globalbrain/hado@{0}
+    needs: plan
+    if: needs.plan.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: jsr
+      url: https://jsr.io/@globalbrain/hado@${{ needs.plan.outputs.version }}
+    concurrency:
+      group: gh-bump-release-${{ github.ref_name }}
+      cancel-in-progress: false
     permissions:
       actions: read
       contents: write
       id-token: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: denoland/setup-deno@v2.0.5
+        with:
+          deno-version: 2.x
+      - uses: brc-dd/gh-bump@v0.3.0
+        with:
+          command: release
+
+  pr:
+    needs: release
+    if: ${{ !cancelled() && needs.release.result != 'failure' && github.repository == 'globalbrain/hado' }}
+    runs-on: ubuntu-latest
+    concurrency:
+      group: gh-bump-pr-${{ github.ref_name }}
+      cancel-in-progress: false
+    permissions:
+      contents: write
       pull-requests: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: denoland/setup-deno@v2.0.5
+        with:
+          deno-version: 2.x
+      - uses: brc-dd/gh-bump@v0.3.0
+        with:
+          command: pr
+          pr-args: ${{ inputs.bump != '' && format('--bump {0}', inputs.bump) || '' }}
