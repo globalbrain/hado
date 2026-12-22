@@ -15,6 +15,15 @@ concurrency:
 
 jobs:
   test:
-    uses: brc-dd/cross-bdd/.github/workflows/test.reusable.yaml@5dd8e4745588535a78eee0c3768fffe6cfd58d44 # main
-    with:
-      deno_versions: latest
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: denoland/setup-deno@v2.0.5
+        with:
+          deno-version: 2.x
+          cache: true
+      - run: deno task check
