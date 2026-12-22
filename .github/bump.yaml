@@ -1,0 +1,11 @@
+pull_request:
+  title: 'release:'
+
+release:
+  wait: [test.yaml]
+
+hooks:
+  post_bump:
+    - deno fmt
+  post_tag:
+    - deno publish
